@@ -1,16 +1,3 @@
-import type { 
-  TokenRequest, 
-  TokenResponse, 
-  LoginCredentials, 
-  User, 
-  UserProfileResponse,
-  ApiResponseWrapper,
-  ApiError,
-  AuthApiErrorData,
-  JwtPayload,
-  MenuItem
-} from './auth.types'
-
 // ===================================
 // API CONFIGURATION
 // ===================================
@@ -22,21 +9,21 @@ const AUTH_CONFIG = {
   GRANT_TYPE: 'password',
   CLIENT_SECRET: 'secret',
   SCOPE: 'api openid chat'
-} as const
+}
 
 // Storage keys for localStorage
 const STORAGE_KEYS = {
   ACCESS_TOKEN: 'tcw_access_token',
   USER_DATA: 'tcw_user_data',
   TOKEN_EXPIRY: 'tcw_token_expiry'
-} as const
+}
 
 // ===================================
 // TOKEN STORAGE UTILITIES
 // ===================================
 
 export const tokenStorage = {
-  get: (): string | null => {
+  get: () => {
     try {
       return localStorage.getItem(STORAGE_KEYS.ACCESS_TOKEN)
     } catch (error) {
@@ -45,7 +32,7 @@ export const tokenStorage = {
     }
   },
 
-  set: (token: string): void => {
+  set: (token) => {
     try {
       localStorage.setItem(STORAGE_KEYS.ACCESS_TOKEN, token)
     } catch (error) {
@@ -53,7 +40,7 @@ export const tokenStorage = {
     }
   },
 
-  remove: (): void => {
+  remove: () => {
     try {
       localStorage.removeItem(STORAGE_KEYS.ACCESS_TOKEN)
     } catch (error) {
@@ -61,7 +48,7 @@ export const tokenStorage = {
     }
   },
 
-  exists: (): boolean => {
+  exists: () => {
     return !!tokenStorage.get()
   }
 }
@@ -71,23 +58,23 @@ export const tokenStorage = {
 // ===================================
 
 export const userStorage = {
-  get: (): User | null => {
+  get: () => {
     try {
       const userData = localStorage.getItem(STORAGE_KEYS.USER_DATA)
       if (!userData) return null
       
-      const parsed = JSON.parse(userData) as User
+      const parsed = JSON.parse(userData)
       
       // Restore functions that were lost during JSON serialization
       return {
         ...parsed,
-        hasRole: (role: number): boolean => {
+        hasRole: (role) => {
           return parsed.roles ? parsed.roles.includes(role) : false
         },
-        hasPermission: (permission: string): boolean => {
+        hasPermission: (permission) => {
           return parsed.permissions ? parsed.permissions.includes(permission) : false
         },
-        hasMenuAccess: (menuKey: string): boolean => {
+        hasMenuAccess: (menuKey) => {
           return parsed.menuItems ? 
             parsed.menuItems.some(item => item.key === menuKey && item.isActive && item.isAvailable) : false
         }
@@ -98,7 +85,7 @@ export const userStorage = {
     }
   },
 
-  set: (user: User): void => {
+  set: (user) => {
     try {
       // Remove functions before storing (they'll be restored on get)
       const { hasRole, hasPermission, hasMenuAccess, ...serializableUser } = user
@@ -108,7 +95,7 @@ export const userStorage = {
     }
   },
 
-  remove: (): void => {
+  remove: () => {
     try {
       localStorage.removeItem(STORAGE_KEYS.USER_DATA)
     } catch (error) {
@@ -122,7 +109,7 @@ export const userStorage = {
 // ===================================
 
 export const tokenExpiryStorage = {
-  get: (): Date | null => {
+  get: () => {
     try {
       const expiry = localStorage.getItem(STORAGE_KEYS.TOKEN_EXPIRY)
       return expiry ? new Date(expiry) : null
@@ -132,7 +119,7 @@ export const tokenExpiryStorage = {
     }
   },
 
-  set: (expiresIn: number): void => {
+  set: (expiresIn) => {
     try {
       const expiryDate = new Date(Date.now() + expiresIn * 1000)
       localStorage.setItem(STORAGE_KEYS.TOKEN_EXPIRY, expiryDate.toISOString())
@@ -141,7 +128,7 @@ export const tokenExpiryStorage = {
     }
   },
 
-  remove: (): void => {
+  remove: () => {
     try {
       localStorage.removeItem(STORAGE_KEYS.TOKEN_EXPIRY)
     } catch (error) {
@@ -155,7 +142,7 @@ export const tokenExpiryStorage = {
 // ===================================
 
 export const jwtUtils = {
-  decode: (token: string): JwtPayload | null => {
+  decode: (token) => {
     try {
       const parts = token.split('.')
       if (parts.length !== 3) {
@@ -168,14 +155,14 @@ export const jwtUtils = {
       }
       
       const decoded = atob(payload.replace(/-/g, '+').replace(/_/g, '/'))
-      return JSON.parse(decoded) as JwtPayload
+      return JSON.parse(decoded)
     } catch (error) {
       console.error('Failed to decode JWT token:', error)
       return null
     }
   },
 
-  isExpired: (token: string): boolean => {
+  isExpired: (token) => {
     try {
       const payload = jwtUtils.decode(token)
       if (!payload || !payload.exp) {
@@ -190,7 +177,7 @@ export const jwtUtils = {
     }
   },
 
-  getExpiryDate: (token: string): Date | null => {
+  getExpiryDate: (token) => {
     try {
       const payload = jwtUtils.decode(token)
       if (!payload || !payload.exp) {
@@ -210,16 +197,7 @@ export const jwtUtils = {
 // ===================================
 
 class AuthApiError extends Error {
-  public status: number
-  public code?: string
-  public details?: Record<string, any>
-
-  constructor(
-    message: string, 
-    status: number, 
-    code?: string, 
-    details?: Record<string, any>
-  ) {
+  constructor(message, status, code, details) {
     super(message)
     this.name = 'AuthApiError'
     this.status = status
@@ -238,7 +216,7 @@ class AuthApiError extends Error {
 
 const httpClient = {
   // OAuth2 form data request (for token endpoint)
-  postFormData: async (url: string, data: Record<string, string>): Promise<any> => {
+  postFormData: async (url, data) => {
     const formData = new URLSearchParams()
     Object.entries(data).forEach(([key, value]) => {
       formData.append(key, value)
@@ -270,7 +248,7 @@ const httpClient = {
   },
 
   // JSON API request with Bearer token (for user profile endpoint)
-  getWithAuth: async (url: string, token: string): Promise<ApiResponseWrapper<UserProfileResponse>> => {
+  getWithAuth: async (url, token) => {
     console.log(`📡 Making authenticated request to: ${url}`)
     
     const response = await fetch(url, {
@@ -315,7 +293,7 @@ const httpClient = {
       )
     }
 
-    return responseData as ApiResponseWrapper<UserProfileResponse>
+    return responseData
   }
 }
 
@@ -323,9 +301,9 @@ const httpClient = {
 // USER DATA TRANSFORMATION
 // ===================================
 
-const transformUserProfile = (profileData: UserProfileResponse): User => {
+const transformUserProfile = (profileData) => {
   // Create username from email (remove domain) since API doesn't provide username
-  const getUsername = (): string => {
+  const getUsername = () => {
     if (profileData.email) {
       const emailParts = profileData.email.split('@')
       return emailParts[0]?.toLowerCase() || 'user'
@@ -333,7 +311,7 @@ const transformUserProfile = (profileData: UserProfileResponse): User => {
     return 'user'
   }
 
-  const getDisplayName = (): string => {
+  const getDisplayName = () => {
     if (profileData.fullName && profileData.fullName.trim()) {
       return profileData.fullName.trim()
     }
@@ -343,7 +321,7 @@ const transformUserProfile = (profileData: UserProfileResponse): User => {
     return 'User'
   }
 
-  const getInitials = (): string => {
+  const getInitials = () => {
     const displayName = getDisplayName()
     return displayName
       .split(' ')
@@ -353,8 +331,8 @@ const transformUserProfile = (profileData: UserProfileResponse): User => {
   }
 
   // Extract permissions from menuItems
-  const getPermissions = (): string[] => {
-    const permissions: string[] = []
+  const getPermissions = () => {
+    const permissions = []
     
     profileData.menuItems.forEach(item => {
       if (item.isActive && item.isAvailable) {
@@ -378,23 +356,23 @@ const transformUserProfile = (profileData: UserProfileResponse): User => {
     return [...new Set(permissions)] // Remove duplicates
   }
 
-  const hasRole = (role: number): boolean => {
+  const hasRole = (role) => {
     return profileData.roles ? profileData.roles.includes(role) : false
   }
 
-  const hasPermission = (permission: string): boolean => {
+  const hasPermission = (permission) => {
     const permissions = getPermissions()
     return permissions.includes(permission)
   }
 
-  const hasMenuAccess = (menuKey: string): boolean => {
+  const hasMenuAccess = (menuKey) => {
     return profileData.menuItems.some(item => 
       item.key === menuKey && item.isActive && item.isAvailable
     )
   }
 
   // Build the user object with required fields
-  const user: User = {
+  const user = {
     id: profileData.id.toString(), // Convert number to string for consistency
     username: getUsername(),
     email: profileData.email,
@@ -431,10 +409,10 @@ const transformUserProfile = (profileData: UserProfileResponse): User => {
 
 export const authService = {
   // Step 1: Login to get access token
-  login: async (credentials: LoginCredentials): Promise<TokenResponse> => {
+  login: async (credentials) => {
     console.log('🔐 Starting authentication flow...')
     
-    const tokenRequest: TokenRequest = {
+    const tokenRequest = {
       username: credentials.username,
       password: credentials.password,
       client_id: AUTH_CONFIG.CLIENT_ID,
@@ -444,7 +422,7 @@ export const authService = {
     }
 
     // Create form data payload
-    const formDataPayload: Record<string, string> = {
+    const formDataPayload = {
       username: tokenRequest.username,
       password: tokenRequest.password,
       client_id: tokenRequest.client_id,
@@ -460,7 +438,7 @@ export const authService = {
       )
 
       console.log('✅ Token received successfully')
-      return tokenResponse as TokenResponse
+      return tokenResponse
     } catch (error) {
       console.error('❌ Token request failed:', error)
       throw error
@@ -468,7 +446,7 @@ export const authService = {
   },
 
   // Step 2: Get user profile using the token
-  getUserProfile: async (token: string): Promise<UserProfileResponse> => {
+  getUserProfile: async (token) => {
     console.log('👤 Fetching user profile...')
     
     try {
@@ -494,7 +472,7 @@ export const authService = {
   },
 
   // Complete login flow: token + user profile
-  completeLogin: async (credentials: LoginCredentials): Promise<User> => {
+  completeLogin: async (credentials) => {
     console.log('🚀 Starting complete login flow...')
     
     // Step 1: Get access token
@@ -526,7 +504,7 @@ export const authService = {
   },
 
   // Refresh user profile (for when user data might have changed)
-  refreshUserProfile: async (): Promise<User> => {
+  refreshUserProfile: async () => {
     console.log('🔄 Refreshing user profile...')
     
     const token = tokenStorage.get()
@@ -543,7 +521,7 @@ export const authService = {
   },
 
   // Logout and clean up all stored data
-  logout: (): void => {
+  logout: () => {
     console.log('👋 Logging out user...')
     
     tokenStorage.remove()
@@ -554,7 +532,7 @@ export const authService = {
   },
 
   // Check if user is currently authenticated
-  isAuthenticated: (): boolean => {
+  isAuthenticated: () => {
     const token = tokenStorage.get()
     const user = userStorage.get()
     
@@ -573,7 +551,7 @@ export const authService = {
   },
 
   // Get currently logged-in user
-  getCurrentUser: (): User | null => {
+  getCurrentUser: () => {
     if (!authService.isAuthenticated()) {
       return null
     }
@@ -582,7 +560,7 @@ export const authService = {
   },
 
   // Get current access token
-  getCurrentToken: (): string | null => {
+  getCurrentToken: () => {
     if (!authService.isAuthenticated()) {
       return null
     }
@@ -595,7 +573,7 @@ export const authService = {
 // ERROR MESSAGE UTILITIES
 // ===================================
 
-export const getAuthErrorMessage = (error: any): string => {
+export const getAuthErrorMessage = (error) => {
   if (error instanceof AuthApiError) {
     switch (error.status) {
       case 400:

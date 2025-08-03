@@ -5,37 +5,10 @@ import { ROUTES } from '@/routes'
 import styles from './Login.module.css'
 
 // ===================================
-// TYPESCRIPT INTERFACES
-// ===================================
-
-interface LoginFormData {
-  username: string
-  password: string
-}
-
-interface FormErrors {
-  username?: string
-  password?: string
-  general?: string
-}
-
-interface ValidationRule {
-  required?: boolean
-  minLength?: number
-  pattern?: RegExp
-  message: string
-}
-
-interface ValidationRules {
-  username: ValidationRule[]
-  password: ValidationRule[]
-}
-
-// ===================================
 // VALIDATION CONFIGURATION
 // ===================================
 
-const validationRules: ValidationRules = {
+const validationRules = {
   username: [
     { required: true, message: 'Username is required' },
     { minLength: 3, message: 'Username must be at least 3 characters long' }
@@ -50,25 +23,25 @@ const validationRules: ValidationRules = {
 // LOGIN COMPONENT
 // ===================================
 
-function Login(): React.JSX.Element {
+function Login() {
   const navigate = useNavigate()
   const location = useLocation()
   const { login, error: authError, isLoading, clearError } = useAuth()
 
   // Get the redirect path from location state (set by ProtectedRoute)
-  const from = (location.state as { from?: string })?.from || ROUTES.DASHBOARD
+  const from = location.state?.from || ROUTES.DASHBOARD
 
   // Form state
-  const [formData, setFormData] = useState<LoginFormData>({
+  const [formData, setFormData] = useState({
     username: '',
     password: ''
   })
 
   // Error state
-  const [errors, setErrors] = useState<FormErrors>({})
+  const [errors, setErrors] = useState({})
 
   // Validation helper function
-  const validateField = (fieldName: keyof LoginFormData, value: string): string | null => {
+  const validateField = (fieldName, value) => {
     const rules = validationRules[fieldName]
     
     for (const rule of rules) {
@@ -89,13 +62,13 @@ function Login(): React.JSX.Element {
   }
 
   // Validate entire form
-  const validateForm = (): boolean => {
-    const newErrors: FormErrors = {}
+  const validateForm = () => {
+    const newErrors = {}
     let isValid = true
 
     // Validate each field
     Object.keys(formData).forEach((key) => {
-      const fieldName = key as keyof LoginFormData
+      const fieldName = key
       const error = validateField(fieldName, formData[fieldName])
       
       if (error) {
@@ -109,9 +82,9 @@ function Login(): React.JSX.Element {
   }
 
   // Handle input changes with real-time validation
-  const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>): void => {
+  const handleInputChange = (event) => {
     const { name, value } = event.target
-    const fieldName = name as keyof LoginFormData
+    const fieldName = name
 
     // Update form data
     setFormData(prevData => ({
@@ -139,7 +112,7 @@ function Login(): React.JSX.Element {
   }
 
   // Handle form submission
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>): Promise<void> => {
+  const handleSubmit = async (event) => {
     event.preventDefault()
     
     if (!validateForm()) {
@@ -176,7 +149,7 @@ function Login(): React.JSX.Element {
   }
 
   // Helper function to get input classes based on validation state
-  const getInputClasses = (fieldName: keyof FormErrors): string => {
+  const getInputClasses = (fieldName) => {
     const baseClass = styles.input
     const errorClass = errors[fieldName] ? styles.inputError : ''
     

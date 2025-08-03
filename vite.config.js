@@ -6,7 +6,7 @@ import { resolve } from 'path'
 export default defineConfig({
   plugins: [react()],
   
-  // Path aliases to match tsconfig.json
+  // Path aliases to match jsconfig.json
   resolve: {
     alias: {
       '@': resolve(__dirname, './src'),
@@ -14,7 +14,6 @@ export default defineConfig({
       '@/pages': resolve(__dirname, './src/pages'),
       '@/hooks': resolve(__dirname, './src/hooks'),
       '@/utils': resolve(__dirname, './src/utils'),
-      '@/types': resolve(__dirname, './src/types'),
       '@/services': resolve(__dirname, './src/services'),
       '@/assets': resolve(__dirname, './src/assets'),
       '@/styles': resolve(__dirname, './src/styles'),
@@ -49,4 +48,4 @@ export default defineConfig({
       },
     },
   },
-})
+}) 

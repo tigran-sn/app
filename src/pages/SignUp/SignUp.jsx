@@ -4,56 +4,10 @@ import { ROUTES } from '@/routes'
 import styles from './SignUp.module.css'
 
 // ===================================
-// TYPESCRIPT INTERFACES & TYPES
-// ===================================
-
-interface SignUpProps {
-  // Props for future enhancements (onSignUp callback, etc.)
-}
-
-interface SignUpFormData {
-  firstName: string
-  lastName: string
-  email: string
-  password: string
-  confirmPassword: string
-  agreeToTerms: boolean
-}
-
-interface FormErrors {
-  firstName?: string
-  lastName?: string
-  email?: string
-  password?: string
-  confirmPassword?: string
-  agreeToTerms?: string
-  general?: string
-}
-
-interface ValidationRule {
-  required?: boolean
-  minLength?: number
-  maxLength?: number
-  pattern?: RegExp
-  message: string
-}
-
-interface ValidationRules {
-  firstName: ValidationRule[]
-  lastName: ValidationRule[]
-  email: ValidationRule[]
-  password: ValidationRule[]
-  confirmPassword: ValidationRule[]
-  agreeToTerms: ValidationRule[]
-}
-
-type PasswordStrength = 'weak' | 'fair' | 'good' | 'strong'
-
-// ===================================
 // VALIDATION RULES
 // ===================================
 
-const validationRules: ValidationRules = {
+const validationRules = {
   firstName: [
     { required: true, message: 'First name is required' },
     { minLength: 2, message: 'First name must be at least 2 characters' },
@@ -91,7 +45,7 @@ const validationRules: ValidationRules = {
 // UTILITY FUNCTIONS
 // ===================================
 
-const calculatePasswordStrength = (password: string): PasswordStrength => {
+const calculatePasswordStrength = (password) => {
   let score = 0
   
   if (password.length >= 8) score++
@@ -106,7 +60,7 @@ const calculatePasswordStrength = (password: string): PasswordStrength => {
   return 'strong'
 }
 
-const getPasswordStrengthText = (strength: PasswordStrength): string => {
+const getPasswordStrengthText = (strength) => {
   const texts = {
     weak: 'Weak - Add more characters and variety',
     fair: 'Fair - Add uppercase, numbers, or symbols',
@@ -120,9 +74,9 @@ const getPasswordStrengthText = (strength: PasswordStrength): string => {
 // MAIN COMPONENT
 // ===================================
 
-function SignUp(): React.JSX.Element {
+function SignUp() {
   // Form state
-  const [formData, setFormData] = useState<SignUpFormData>({
+  const [formData, setFormData] = useState({
     firstName: '',
     lastName: '',
     email: '',
@@ -132,16 +86,16 @@ function SignUp(): React.JSX.Element {
   })
 
   // Error state
-  const [errors, setErrors] = useState<FormErrors>({})
+  const [errors, setErrors] = useState({})
 
   // Loading state
-  const [isSubmitting, setIsSubmitting] = useState<boolean>(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
   // Password strength
   const passwordStrength = calculatePasswordStrength(formData.password)
 
   // Validation helper function
-  const validateField = (fieldName: keyof SignUpFormData, value: string | boolean): string | undefined => {
+  const validateField = (fieldName, value) => {
     const rules = validationRules[fieldName]
     
     for (const rule of rules) {
@@ -173,14 +127,14 @@ function SignUp(): React.JSX.Element {
   }
 
   // Validate entire form
-  const validateForm = (): boolean => {
-    const newErrors: FormErrors = {}
+  const validateForm = () => {
+    const newErrors = {}
     
     // Validate each field
     Object.entries(formData).forEach(([fieldName, value]) => {
-      const error = validateField(fieldName as keyof SignUpFormData, value)
+      const error = validateField(fieldName, value)
       if (error) {
-        newErrors[fieldName as keyof FormErrors] = error
+        newErrors[fieldName] = error
       }
     })
     
@@ -189,7 +143,7 @@ function SignUp(): React.JSX.Element {
   }
 
   // Event Handlers
-  const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>): void => {
+  const handleInputChange = (event) => {
     const { name, value, type, checked } = event.target
     
     setFormData(prevData => ({
@@ -198,10 +152,10 @@ function SignUp(): React.JSX.Element {
     }))
     
     // Clear error for this field when user starts typing
-    if (errors[name as keyof FormErrors]) {
+    if (errors[name]) {
       setErrors(prevErrors => {
         const newErrors = { ...prevErrors }
-        delete newErrors[name as keyof FormErrors]
+        delete newErrors[name]
         return newErrors
       })
     }
@@ -216,7 +170,7 @@ function SignUp(): React.JSX.Element {
     }
   }
 
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>): Promise<void> => {
+  const handleSubmit = async (event) => {
     event.preventDefault()
     
     if (!validateForm()) {
@@ -261,16 +215,16 @@ function SignUp(): React.JSX.Element {
   }
 
   // Helper function to get input classes
-  const getInputClasses = (fieldName: keyof FormErrors): string => {
+  const getInputClasses = (fieldName) => {
     const baseClass = styles.input
     const errorClass = errors[fieldName] ? styles.error : ''
-    const successClass = !errors[fieldName] && formData[fieldName as keyof SignUpFormData] && fieldName !== 'agreeToTerms' ? styles.success : ''
+    const successClass = !errors[fieldName] && formData[fieldName] && fieldName !== 'agreeToTerms' ? styles.success : ''
     
     return `${baseClass} ${errorClass} ${successClass}`.trim()
   }
 
   // Helper function to get strength meter classes
-  const getStrengthMeterClasses = (): string => {
+  const getStrengthMeterClasses = () => {
     const baseClass = styles.strengthFill
     const strengthClass = styles[passwordStrength]
     
@@ -278,7 +232,7 @@ function SignUp(): React.JSX.Element {
   }
 
   // Helper function to get strength text classes
-  const getStrengthTextClasses = (): string => {
+  const getStrengthTextClasses = () => {
     const baseClass = styles.strengthText
     const strengthClass = styles[passwordStrength]
     

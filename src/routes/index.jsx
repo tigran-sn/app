@@ -1,31 +1,14 @@
-import { createBrowserRouter, type RouteObject, Navigate } from 'react-router-dom'
+import { createBrowserRouter, Navigate } from 'react-router-dom'
 import App from '@/components/App'
 import { Home, Login, SignUp, Dashboard, NotFound } from '@/pages'
 import { ProtectedRoute, PublicOnlyRoute } from '@/components/RouteGuards'
-
-// ===================================
-// TYPESCRIPT INTERFACES & TYPES
-// ===================================
-
-// Interface for route metadata (for future enhancements)
-interface RouteMetadata {
-  title?: string
-  requiresAuth?: boolean
-  description?: string
-}
-
-// Extended route object with metadata
-type AppRoute = RouteObject & {
-  metadata?: RouteMetadata
-  children?: AppRoute[]
-}
 
 // ===================================
 // ROUTE DEFINITIONS
 // ===================================
 
 // Main application routes
-const routes: AppRoute[] = [
+const routes = [
   {
     path: '/',
     element: <App />,
@@ -105,28 +88,25 @@ const routes: AppRoute[] = [
 // ===================================
 
 // Create the router instance
-export const router = createBrowserRouter(routes as RouteObject[])
+export const router = createBrowserRouter(routes)
 
-// Export route paths as constants for type safety
+// Export route paths as constants
 export const ROUTES = {
   HOME: '/',
   LOGIN: '/login',
   SIGNUP: '/signup',
   DASHBOARD: '/dashboard'
-} as const
-
-// Type for route paths
-export type RoutePath = typeof ROUTES[keyof typeof ROUTES]
+}
 
 // Export route metadata for use in components
-export const getRouteMetadata = (path: string): RouteMetadata | undefined => {
-  const findMetadata = (routes: AppRoute[]): RouteMetadata | undefined => {
+export const getRouteMetadata = (path) => {
+  const findMetadata = (routes) => {
     for (const route of routes) {
       if (route.path === path || (route.index && path === '/')) {
         return route.metadata
       }
       if (route.children) {
-        const childMetadata = findMetadata(route.children as AppRoute[])
+        const childMetadata = findMetadata(route.children)
         if (childMetadata) return childMetadata
       }
     }

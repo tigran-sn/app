@@ -4,18 +4,10 @@ import Navigation from '@/components/Navigation'
 import styles from './App.module.css'
 
 // ===================================
-// TYPESCRIPT INTERFACES & TYPES
-// ===================================
-
-interface AppProps {
-  // Props will be added here as the app evolves
-}
-
-// ===================================
 // MAIN APP COMPONENT
 // ===================================
 
-function App(): React.JSX.Element {
+function App() {
   return (
     <AuthProvider>
       <div className={styles.app}>

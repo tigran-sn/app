@@ -5,23 +5,12 @@ import { ROUTES } from '@/routes'
 import styles from './Navigation.module.css'
 
 // ===================================
-// TYPESCRIPT INTERFACES
-// ===================================
-
-interface NavigationItem {
-  readonly id: string
-  readonly label: string
-  readonly to: string
-  readonly isActive: boolean
-}
-
-// ===================================
 // NAVIGATION COMPONENT
 // ===================================
 
-function Navigation(): React.JSX.Element {
+function Navigation() {
   // Mobile menu toggle state
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState<boolean>(false)
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   
   // Get current location from React Router
   const location = useLocation()
@@ -30,7 +19,7 @@ function Navigation(): React.JSX.Element {
   const { isAuthenticated, user, logout } = useAuth()
 
   // Navigation items configuration (changes based on auth state)
-  const navigationItems: readonly NavigationItem[] = [
+  const navigationItems = [
     {
       id: 'home',
       label: 'Home',
@@ -60,26 +49,26 @@ function Navigation(): React.JSX.Element {
         isActive: location.pathname === ROUTES.SIGNUP
       }
     ])
-  ] as const
+  ]
 
   // ===================================
   // EVENT HANDLERS
   // ===================================
 
-  const handleNavigation = (to: string): void => {
+  const handleNavigation = (to) => {
     console.log(`Navigating to: ${to}`)
     setIsMobileMenuOpen(false)
   }
 
-  const handleMobileToggle = (): void => {
+  const handleMobileToggle = () => {
     setIsMobileMenuOpen(!isMobileMenuOpen)
   }
 
-  const handleBrandClick = (): void => {
+  const handleBrandClick = () => {
     setIsMobileMenuOpen(false)
   }
 
-  const handleLogout = (): void => {
+  const handleLogout = () => {
     console.log('🚪 User requested logout from navigation')
     
     // Close mobile menu first
@@ -93,15 +82,15 @@ function Navigation(): React.JSX.Element {
   // HELPER FUNCTIONS
   // ===================================
 
-  const getMenuLinkClasses = (item: NavigationItem): string => {
+  const getMenuLinkClasses = (item) => {
     return `${styles.menuLink} ${item.isActive ? styles.active : ''}`
   }
 
-  const getMobileToggleClasses = (): string => {
+  const getMobileToggleClasses = () => {
     return `${styles.mobileToggle} ${isMobileMenuOpen ? styles.open : ''}`
   }
 
-  const getMobileMenuClasses = (): string => {
+  const getMobileMenuClasses = () => {
     return `${styles.mobileMenu} ${isMobileMenuOpen ? styles.open : ''}`
   }
 
@@ -124,7 +113,7 @@ function Navigation(): React.JSX.Element {
 
         {/* Desktop Menu */}
         <ul className={styles.desktopMenu} role="menubar">
-          {navigationItems.map((item: NavigationItem) => (
+          {navigationItems.map((item) => (
             <li
               key={item.id}
               className={styles.menuItem}
@@ -187,7 +176,7 @@ function Navigation(): React.JSX.Element {
         aria-labelledby="mobile-menu-toggle"
       >
         <ul className={styles.mobileMenuList} role="none">
-          {navigationItems.map((item: NavigationItem) => (
+          {navigationItems.map((item) => (
             <li
               key={item.id}
               className={styles.menuItem}

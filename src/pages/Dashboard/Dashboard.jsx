@@ -6,14 +6,14 @@ import styles from './Dashboard.module.css'
 // DASHBOARD COMPONENT
 // ===================================
 
-function Dashboard(): React.JSX.Element {
+function Dashboard() {
   const { user, logout, refreshUserProfile } = useAuth()
 
-  const handleLogout = (): void => {
+  const handleLogout = () => {
     logout() // This will trigger logout and redirection via AuthContext
   }
 
-  const handleRefreshProfile = async (): Promise<void> => {
+  const handleRefreshProfile = async () => {
     try {
       await refreshUserProfile()
       console.log('Profile refreshed successfully')

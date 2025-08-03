@@ -1,45 +1,31 @@
 import styles from './Home.module.css'
 
 // ===================================
-// TYPESCRIPT INTERFACES & TYPES
-// ===================================
-
-interface HomeProps {
-  // Props for future enhancements
-}
-
-interface Feature {
-  readonly id: string
-  readonly title: string
-  readonly description: string
-}
-
-// ===================================
 // MAIN COMPONENT
 // ===================================
 
-function Home(): React.JSX.Element {
+function Home() {
   // Feature data - could come from props or API later
-  const features: readonly Feature[] = [
+  const features = [
     {
       id: 'react',
       title: 'Modern React',
       description: 'Built with React 19 and the latest patterns including hooks, context, and modern component architecture.'
     },
     {
-      id: 'typescript',
-      title: 'TypeScript Ready',
-      description: 'Fully typed with strict TypeScript configuration, interfaces, enums, and proper type safety throughout.'
+      id: 'javascript',
+      title: 'JavaScript Ready',
+      description: 'Built with modern JavaScript (ES2022+) and proper code organization, following best practices throughout.'
     },
     {
       id: 'styling',
       title: 'Professional Styling',
       description: 'CSS Modules with design system, custom properties, responsive design, and dark/light theme support.'
     }
-  ] as const
+  ]
 
   // Event handler for CTA button
-  const handleGetStarted = (): void => {
+  const handleGetStarted = () => {
     console.log('Get Started clicked - ready for next features!')
     // Future: Navigate to first learning module
   }
@@ -52,14 +38,14 @@ function Home(): React.JSX.Element {
           Welcome to React Learning
         </h1>
         <p className={styles.subtitle}>
-          A hands-on journey to master React with TypeScript, modern styling, and professional development practices.
+          A hands-on journey to master React with JavaScript, modern styling, and professional development practices.
           Build real projects while learning the fundamentals that matter.
         </p>
       </section>
 
       {/* Features Section */}
       <section className={styles.features}>
-        {features.map((feature: Feature) => (
+        {features.map((feature) => (
           <div
             key={feature.id}
             className={styles.featureCard}

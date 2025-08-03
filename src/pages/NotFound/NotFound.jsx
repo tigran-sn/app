@@ -2,22 +2,14 @@ import { Link, useNavigate } from 'react-router-dom'
 import styles from './NotFound.module.css'
 
 // ===================================
-// TYPESCRIPT INTERFACES & TYPES
-// ===================================
-
-interface NotFoundProps {
-  // Props for future enhancements
-}
-
-// ===================================
 // MAIN COMPONENT
 // ===================================
 
-function NotFound(): React.JSX.Element {
+function NotFound() {
   const navigate = useNavigate()
 
   // Event handlers
-  const handleGoBack = (): void => {
+  const handleGoBack = () => {
     navigate(-1) // Go back to previous page
   }
 

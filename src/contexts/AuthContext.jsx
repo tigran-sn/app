@@ -1,6 +1,5 @@
 import React, { createContext, useContext, useReducer, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import type { AuthState, AuthContextType, LoginCredentials, User } from '@/services/auth.types'
 import { authService, getAuthErrorMessage } from '@/services/auth.service'
 import { ROUTES } from '@/routes'
 
@@ -8,28 +7,13 @@ import { ROUTES } from '@/routes'
 // AUTHENTICATION CONTEXT
 // ===================================
 
-const AuthContext = createContext<AuthContextType | null>(null)
-
-// ===================================
-// AUTH REDUCER ACTIONS
-// ===================================
-
-type AuthAction =
-  | { type: 'LOGIN_START' }
-  | { type: 'LOGIN_SUCCESS'; payload: { user: User; token: string } }
-  | { type: 'LOGIN_FAILURE'; payload: string }
-  | { type: 'LOGOUT' }
-  | { type: 'CLEAR_ERROR' }
-  | { type: 'REFRESH_PROFILE_START' }
-  | { type: 'REFRESH_PROFILE_SUCCESS'; payload: User }
-  | { type: 'REFRESH_PROFILE_FAILURE'; payload: string }
-  | { type: 'RESTORE_SESSION'; payload: { user: User; token: string } }
+const AuthContext = createContext(null)
 
 // ===================================
 // AUTH REDUCER
 // ===================================
 
-const authReducer = (state: AuthState, action: AuthAction): AuthState => {
+const authReducer = (state, action) => {
   switch (action.type) {
     case 'LOGIN_START':
       return {
@@ -115,7 +99,7 @@ const authReducer = (state: AuthState, action: AuthAction): AuthState => {
 // INITIAL STATE
 // ===================================
 
-const initialState: AuthState = {
+const initialState = {
   isAuthenticated: false,
   user: null,
   token: null,
@@ -124,18 +108,10 @@ const initialState: AuthState = {
 }
 
 // ===================================
-// AUTH PROVIDER PROPS
-// ===================================
-
-interface AuthProviderProps {
-  children: React.ReactNode
-}
-
-// ===================================
 // AUTH PROVIDER COMPONENT
 // ===================================
 
-export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
+export const AuthProvider = ({ children }) => {
   const [state, dispatch] = useReducer(authReducer, initialState)
   const navigate = useNavigate()
 
@@ -143,7 +119,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   // LOGIN FUNCTION - TWO-STEP FLOW
   // ===================================
 
-  const login = async (credentials: LoginCredentials): Promise<void> => {
+  const login = async (credentials) => {
     dispatch({ type: 'LOGIN_START' })
 
     try {
@@ -182,7 +158,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   // LOGOUT FUNCTION
   // ===================================
 
-  const logout = (): void => {
+  const logout = () => {
     console.log('👋 Initiating logout...')
     
     // Clear all stored authentication data
@@ -201,7 +177,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   // REFRESH USER PROFILE FUNCTION
   // ===================================
 
-  const refreshUserProfile = async (): Promise<void> => {
+  const refreshUserProfile = async () => {
     dispatch({ type: 'REFRESH_PROFILE_START' })
 
     try {
@@ -239,7 +215,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   // REFRESH TOKEN FUNCTION (PLACEHOLDER)
   // ===================================
 
-  const refreshToken = async (): Promise<void> => {
+  const refreshToken = async () => {
     console.log('🔄 Token refresh requested...')
     
     // For now, since the API doesn't provide refresh tokens,
@@ -257,7 +233,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   // CLEAR ERROR FUNCTION
   // ===================================
 
-  const clearError = (): void => {
+  const clearError = () => {
     dispatch({ type: 'CLEAR_ERROR' })
   }
 
@@ -265,7 +241,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   // SESSION EXPIRATION HANDLER
   // ===================================
 
-  const handleExpiredSession = (): void => {
+  const handleExpiredSession = () => {
     console.log('🕐 Session expired, cleaning up and redirecting...')
     
     // Clear all stored data
@@ -283,7 +259,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   // ===================================
 
   useEffect(() => {
-    const restoreSession = (): void => {
+    const restoreSession = () => {
       console.log('🔍 Checking for existing session...')
       
       try {
@@ -350,7 +326,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   // CONTEXT VALUE
   // ===================================
 
-  const contextValue: AuthContextType = {
+  const contextValue = {
     // State
     isAuthenticated: state.isAuthenticated,
     user: state.user,
@@ -377,7 +353,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 // CUSTOM HOOK
 // ===================================
 
-export const useAuth = (): AuthContextType => {
+export const useAuth = () => {
   const context = useContext(AuthContext)
   
   if (!context) {
@@ -391,9 +367,7 @@ export const useAuth = (): AuthContextType => {
 // HIGHER-ORDER COMPONENT FOR PROTECTED ROUTES
 // ===================================
 
-export const withAuth = <P extends object>(
-  Component: React.ComponentType<P>
-): React.FC<P & { fallback?: React.ReactNode }> => {
+export const withAuth = (Component) => {
   return ({ fallback, ...props }) => {
     const { isAuthenticated, isLoading } = useAuth()
     
@@ -414,6 +388,6 @@ export const withAuth = <P extends object>(
       return fallback || <div>Please log in to access this content</div>
     }
     
-    return <Component {...(props as P)} />
+    return <Component {...props} />
   }
 } 

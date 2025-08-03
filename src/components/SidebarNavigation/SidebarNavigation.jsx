@@ -1,22 +1,17 @@
 import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '@/contexts/AuthContext'
-import type { MenuItem } from '@/services/auth.types'
 import styles from './SidebarNavigation.module.css'
 
 // ===================================
 // SIDEBAR NAVIGATION COMPONENT
 // ===================================
 
-interface SidebarNavigationProps {
-  className?: string
-}
-
-function SidebarNavigation({ className }: SidebarNavigationProps): React.JSX.Element {
+function SidebarNavigation({ className }) {
   const { user } = useAuth()
   const location = useLocation()
 
   // Filter and sort menu items
-  const getFilteredMenuItems = (): MenuItem[] => {
+  const getFilteredMenuItems = () => {
     if (!user?.menuItems) return []
     
     return user.menuItems
@@ -31,7 +26,7 @@ function SidebarNavigation({ className }: SidebarNavigationProps): React.JSX.Ele
   }
 
   // Get menu type display info
-  const getMenuTypeInfo = (menuType: number) => {
+  const getMenuTypeInfo = (menuType) => {
     switch (menuType) {
       case 1:
         return { icon: '📋', label: 'Main', className: styles.mainMenu }
@@ -45,7 +40,7 @@ function SidebarNavigation({ className }: SidebarNavigationProps): React.JSX.Ele
   }
 
   // Generate route path from menu item
-  const getMenuRoute = (item: MenuItem): string => {
+  const getMenuRoute = (item) => {
     if (item.path) {
       return `/${item.path}`
     }
@@ -61,7 +56,7 @@ function SidebarNavigation({ className }: SidebarNavigationProps): React.JSX.Ele
   }
 
   // Check if current route matches menu item
-  const isCurrentRoute = (item: MenuItem): boolean => {
+  const isCurrentRoute = (item) => {
     const menuRoute = getMenuRoute(item)
     return location.pathname === menuRoute
   }

@@ -7,10 +7,6 @@ import { ROUTES } from '@/routes'
 // PROTECTED ROUTE COMPONENT
 // ===================================
 
-interface ProtectedRouteProps {
-  children: React.ReactNode
-}
-
 /**
  * ProtectedRoute - Route guard for authenticated users only
  * 
@@ -20,7 +16,7 @@ interface ProtectedRouteProps {
  * - If authentication is loading: show loading state
  * - Preserves the attempted URL for redirect after login
  */
-function ProtectedRoute({ children }: ProtectedRouteProps): React.JSX.Element {
+function ProtectedRoute({ children }) {
   const { isAuthenticated, isLoading, user } = useAuth()
   const location = useLocation()
 

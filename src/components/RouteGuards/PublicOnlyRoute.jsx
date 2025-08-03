@@ -7,11 +7,6 @@ import { ROUTES } from '@/routes'
 // PUBLIC-ONLY ROUTE COMPONENT
 // ===================================
 
-interface PublicOnlyRouteProps {
-  children: React.ReactNode
-  redirectTo?: string
-}
-
 /**
  * PublicOnlyRoute - Route guard for non-authenticated users only
  * 
@@ -24,7 +19,7 @@ interface PublicOnlyRouteProps {
 function PublicOnlyRoute({ 
   children, 
   redirectTo = ROUTES.DASHBOARD 
-}: PublicOnlyRouteProps): React.JSX.Element {
+}) {
   const { isAuthenticated, isLoading, user } = useAuth()
   const location = useLocation()
 

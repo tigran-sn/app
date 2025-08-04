@@ -62,6 +62,23 @@ const routes = [
         }
       },
       {
+        path: 'profile',
+        element: (
+          <ProtectedRoute>
+            <div style={{ padding: '2rem', textAlign: 'center' }}>
+              <h1>👤 User Profile</h1>
+              <p>This is a protected profile page for testing redirects.</p>
+              <p>If you can see this, you're successfully authenticated!</p>
+            </div>
+          </ProtectedRoute>
+        ),
+        metadata: {
+          title: 'Profile - React Learning',
+          description: 'User profile page (protected)',
+          requiresAuth: true
+        }
+      },
+      {
         path: 'home',
         element: <Navigate to="/" replace />,
         metadata: {
@@ -95,7 +112,8 @@ export const ROUTES = {
   HOME: '/',
   LOGIN: '/login',
   SIGNUP: '/signup',
-  DASHBOARD: '/dashboard'
+  DASHBOARD: '/dashboard',
+  PROFILE: '/profile'
 }
 
 // Export route metadata for use in components

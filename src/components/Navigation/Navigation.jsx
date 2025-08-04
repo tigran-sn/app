@@ -33,6 +33,12 @@ function Navigation() {
         label: 'Dashboard',
         to: ROUTES.DASHBOARD,
         isActive: location.pathname === ROUTES.DASHBOARD
+      },
+      {
+        id: 'profile',
+        label: 'Profile',
+        to: ROUTES.PROFILE,
+        isActive: location.pathname === ROUTES.PROFILE
       }
     ] : [
       // Non-authenticated user items
